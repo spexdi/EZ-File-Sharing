@@ -33,7 +33,14 @@ goto :elevate_folder
 
 :manager
 set "PS1=%~dp0ToggleFolderShare.ps1"
-PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -Wait -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -NoExit -File \"{0}\"' -f $env:PS1)"
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"{0}\"' -f $env:PS1)"
+if errorlevel 1 goto :manager_failed
+exit /b
+
+:manager_failed
+echo.
+echo [ERROR] Could not launch the Share Manager (was the UAC prompt declined?).
+pause
 goto :prompt
 
 :elevate_folder
@@ -42,6 +49,6 @@ if "%TARGET:~-1%"=="\" if not "%TARGET:~-2%"==":\" set "TARGET=%TARGET:~0,-1%"
 set "TARGET_FOLDER=%TARGET%"
 
 set "PS1=%~dp0ToggleFolderShare.ps1"
-PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -Wait -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -NoExit -File \"{0}\" -TargetFolder \"{1}\"' -f $env:PS1, $env:TARGET_FOLDER)"
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"{0}\" -TargetFolder \"{1}\"' -f $env:PS1, $env:TARGET_FOLDER)"
 
-if "%~1"=="" goto :prompt
+exit /b

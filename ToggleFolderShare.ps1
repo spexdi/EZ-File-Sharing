@@ -111,26 +111,23 @@ while ($true) {
     if ($currentShares.Count -gt 0) {
         Write-Host "  - Type a number (1-$($currentShares.Count)) to REMOVE that share" -ForegroundColor Gray
     }
-    Write-Host "  - Paste a folder path to ADD a new share" -ForegroundColor Gray
-    Write-Host "  - Type 'exit' to go back" -ForegroundColor Gray
 
     $manualInput = Read-Host "`nSelection"
 
-    if ($manualInput -match '^(exit|quit)$') { break }
     if ([string]::IsNullOrWhiteSpace($manualInput)) { continue }
 
-    # Check if user typed a valid share number
+    # Only valid share numbers are accepted
     $parsedNum = 0
-    if ([int]::TryParse($manualInput.Trim(), [ref]$parsedNum)) {
-        if ($parsedNum -ge 1 -and $parsedNum -le $currentShares.Count) {
-            Remove-SelectedShare $currentShares[$parsedNum - 1]
-        } else {
-            Write-Host ""
-            Write-Failed "Invalid number. Enter a number between 1 and $($currentShares.Count)."
-        }
+    if ([int]::TryParse($manualInput.Trim(), [ref]$parsedNum) -and
+        $parsedNum -ge 1 -and $parsedNum -le $currentShares.Count) {
+        Remove-SelectedShare $currentShares[$parsedNum - 1]
     } else {
-        # Otherwise treat input as a folder path
-        Invoke-ShareToggle $manualInput
+        Write-Host ""
+        if ($currentShares.Count -gt 0) {
+            Write-Failed "Invalid selection. Enter a number between 1 and $($currentShares.Count), or 'exit'."
+        } else {
+            Write-Failed "Invalid selection. Type 'exit' to close."
+        }
     }
 
     Read-Host "`nPress Enter to continue"
