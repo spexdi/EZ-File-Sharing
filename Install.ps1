@@ -170,24 +170,24 @@ if (-not $missingFiles) {
 
     try {
         New-Item -Path $regPath -Force -ErrorAction Stop | Out-Null
-        Set-ItemProperty -Path $regPath -Name "(Default)" -Value "Toggle Network Share" -ErrorAction Stop
+        Set-ItemProperty -Path $regPath -Name "(Default)" -Value "EZ Network Share" -ErrorAction Stop
         Set-ItemProperty -Path $regPath -Name "Icon" -Value $customIcon -ErrorAction Stop
 
         New-Item -Path $cmdPath -Force -ErrorAction Stop | Out-Null
         Set-ItemProperty -Path $cmdPath -Name "(Default)" -Value "`"$installedBat`" `"%1`"" -ErrorAction Stop
-        Write-Ok "Registered 'Toggle Network Share' in the folder right-click menu."
+        Write-Ok "Registered 'EZ Network Share' in the folder right-click menu."
     } catch {
         Write-Failed "Registry update failed: $_"
     }
 
     try {
         $wsh = New-Object -ComObject WScript.Shell
-        $shortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "Network Share Manager.lnk"
+        $shortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "EZ Share Manager.lnk"
         $shortcut = $wsh.CreateShortcut($shortcutPath)
         $shortcut.TargetPath = $installedBat
         $shortcut.IconLocation = $customIcon
         $shortcut.Save()
-        Write-Ok "Created 'Network Share Manager' shortcut on your Desktop."
+        Write-Ok "Created 'EZ Share Manager' shortcut on your Desktop."
     } catch {
         Write-Failed "Could not create Desktop shortcut: $_"
     }

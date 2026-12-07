@@ -4,7 +4,7 @@ title Network Folder Share Manager
 :: Verify ToggleFolderShare.ps1 exists in the same folder
 if not exist "%~dp0ToggleFolderShare.ps1" (
     echo [ERROR] Could not find "ToggleFolderShare.ps1" in:
-    echo %~dp0
+    echo "%~dp0"
     pause
     exit /b
 )
@@ -27,17 +27,21 @@ echo.
 set "TARGET="
 set /p "TARGET=Folder: "
 
-:: If user pressed Enter without dropping a folder, launch full manager
-if "%TARGET%"=="" (
-    PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"%~dp0ToggleFolderShare.ps1\"' -Verb RunAs -Wait"
-    goto :prompt
-)
-
-:: Strip surrounding quotes added by Windows drag-and-drop
+if not defined TARGET goto :manager
 set "TARGET=%TARGET:"=%"
+goto :elevate_folder
+
+:manager
+set "PS1=%~dp0ToggleFolderShare.ps1"
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -Wait -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -NoExit -File \"{0}\"' -f $env:PS1)"
+goto :prompt
 
 :elevate_folder
-PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"%~dp0ToggleFolderShare.ps1\" -TargetFolder \"%TARGET%\"' -Verb RunAs -Wait"
+for %%A in ("%TARGET%") do set "TARGET=%%~A"
+if "%TARGET:~-1%"=="\" if not "%TARGET:~-2%"==":\" set "TARGET=%TARGET:~0,-1%"
+set "TARGET_FOLDER=%TARGET%"
 
-:: Loop back if opened via double-click
+set "PS1=%~dp0ToggleFolderShare.ps1"
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process PowerShell -Verb RunAs -Wait -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -NoExit -File \"{0}\" -TargetFolder \"{1}\"' -f $env:PS1, $env:TARGET_FOLDER)"
+
 if "%~1"=="" goto :prompt
